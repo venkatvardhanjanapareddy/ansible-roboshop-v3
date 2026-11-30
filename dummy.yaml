@@ -1,0 +1,7 @@
+vault_ansible_user: ec2-user
+vault_ansible_password: DevOps321
+vault_mysql_root_password: RoboShop@1
+vault_rabbitmq_roboshop_user: roboshop
+vault_rabbitmq_roboshop_user_password: roboshop123
+vault_shippingdb_username: shipping
+vault_shippingdb_password: RoboShop@1

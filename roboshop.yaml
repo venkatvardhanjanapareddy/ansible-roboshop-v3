@@ -1,0 +1,93 @@
+- name: creating instnces and updating route53
+  hosts: local
+  connection: local
+  vars:
+    ami_id: ami-0055977a6e828a4f4
+    instance_type: t3.micro
+    instances:
+      [
+        "mongodb",
+        "redis",
+        "mysql",
+        "rabbitmq",
+        "catalogue",
+        "user",
+        "cart",
+        "shipping",
+        "payment",
+        "frontend",
+      ]
+    domain_name: vardhandaws.online
+    event: create
+  tasks:
+    - name: launch ec2 instance
+      amazon.aws.ec2_instance:
+        region: us-east-1
+        name: "roboshop-{{ item }}"
+        instance_type: "{{ instance_type }}"
+        image_id: "{{ ami_id }}"
+        security_groups:
+          - "roboshop-{{ item }}"
+          - "roboshop-common"
+        state: present
+      loop: "{{ instances }}"
+      register: instance_output
+      when: event == "create"
+
+    # - name: display instance o/p
+    #   debug:
+    #     msg: "{{ instance_output }}"
+
+    - name: create/update route 53 records
+      amazon.aws.route53:
+        zone: "{{ domain_name }}"
+        state: present
+        ttl: 1
+        type: A
+        value: "{{ item.instances[0].private_ip_address }}"
+        record: "{{ item.item }}.{{ domain_name }}"
+        overwrite: true
+      loop: "{{ instance_output.results }}"
+      when: event == "create"
+    # intance_output.results loop chesi
+    # then use the item from the list instances.private_ip_address
+
+    - name: create/update route 53 record for frontend
+      amazon.aws.route53:
+        zone: "{{ domain_name }}"
+        state: present
+        ttl: 1
+        type: A
+        value: "{{ item.instances[0].public_ip_address }}"
+        record: "{{ domain_name }}"
+        overwrite: true
+      loop: "{{ instance_output.results }}"
+      when: event == "create" and item.item == "frontend"
+
+    - name: delete route 53 records
+      amazon.aws.route53:
+        zone: "{{ domain_name }}"
+        state: absent
+        ttl: 1
+        type: A
+        record: "{{ item }}.{{ domain_name }}"
+      loop: "{{ instances }}"
+      when: event == "delete"
+
+    - name: delete route 53 records for frontend
+      amazon.aws.route53:
+        zone: "{{ domain_name }}"
+        state: absent
+        ttl: 1
+        type: A
+        record: "{{ domain_name }}"
+      loop: "{{ instances }}"
+      when: event == "delete" and item == "frontend"
+
+    - name: delete ec2 instance
+      amazon.aws.ec2_instance:
+        name: "roboshop-{{ item }}"
+        region: us-east-1
+        state: absent
+      loop: "{{ instances }}"
+      when: event == "delete"
