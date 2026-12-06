@@ -6,11 +6,11 @@
 # shipping_db_username: "{{ vault_shippingdb_username }}"
 # shipping_db_password: "{{ vault_shippingdb_password }}"
 
-# domain_name: vardhandaws.online
-# mongodb_host: mongodb.vardhandaws.online
-# redis_host: redis.vardhandaws.online
-# mysql_host: mysql.vardhandaws.online
-# rabbitmq_host: rabbitmq.vardhandaws.online
+domain_name: vardhandaws.online
+mongodb_host: mongodb-{{ env }}.vardhandaws.online
+redis_host: redis-{{ env }}.vardhandaws.online
+mysql_host: mysql-{{ env }}.vardhandaws.online
+rabbitmq_host: rabbitmq-{{ env }}.vardhandaws.online
 # catalogue_host: catalogue.vardhandaws.online
 # user_host: user.vardhandaws.online
 # cart_host: cart.vardhandaws.online
