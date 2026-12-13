@@ -16,6 +16,14 @@
     state: started
     enabled: yes
 
+- name: install botocore and boto3
+  ansible.builtin.pip:
+    name:
+      - botocore
+      - boto3
+    state: present
+    executable: pip3.9
+
 - name: adding rabbit mq user and pswd
   community.rabbitmq.rabbitmq_user:
     user: "{{ rabbitmq_user }}"
